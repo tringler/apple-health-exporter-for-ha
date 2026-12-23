@@ -2,8 +2,6 @@
 
 Apple Health Exporter for HA is a Home Assistant custom integration that receives selected Apple Health data from the iPhone app [Health Export for HA](https://github.com/tringler/health-export-for-ha). Apple Health has no cloud API. The iPhone app is required.
 
-![Apple Health Exporter for HA icon](custom_components/apple_health_exporter_for_ha/brand/icon.png)
-
 The integration is `local_push`. The iPhone posts to a Home Assistant webhook. Home Assistant does not poll the phone and does not contact Apple.
 
 ## Requirements
@@ -14,6 +12,7 @@ The integration is `local_push`. The iPhone posts to a Home Assistant webhook. H
 - The Health Export for HA iPhone app
 
 <!-- ha-marketplace:exclude-start -->
+
 ## Install with HACS
 
 This repository is a HACS custom integration. It is not in the default HACS store.
