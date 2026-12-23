@@ -35,20 +35,14 @@ This repository is a HACS custom integration. It is not in the default HACS stor
 
 ## Setup
 
-1. In Home Assistant, go to **Settings → Devices & services → Add integration** and choose **Apple Health Exporter for HA**.
-2. Enter a name. This name is the device name in Home Assistant.
+1. In Home Assistant, go to **Settings → Devices & services → Add integration** and choose **Apple Health Exporter for HA**. It recommended to perform this on iPhone for the next steps.
+2. During setup a webhook and secret will be displayed.
 3. Copy the complete webhook URL and the secret.
-4. Open Health Export for HA, paste both values in **Settings**, and tap **Test connection**.
+4. Open Health Export for HA on iPhone, paste both values in **Settings**, and tap **Test connection**.
 5. Submit the Home Assistant form only after the connection test succeeds.
 6. In the iPhone app, choose the Health types and tap **Sync now**.
 
 Use a webhook URL the iPhone can reach. Keep the webhook URL and secret private.
-
-Add the integration once per iPhone. Each entry has its own webhook, device, and entities.
-
-## What you get
-
-After the first successful sync, Home Assistant creates sensors for the Health values the iPhone sent, plus a workout calendar. Sensors without data are skipped. History is imported as long-term statistics when the unit supports conversion. Sexual activity sensors and the sexual activity calendar start disabled. Apple Health stores Sexual Activity as a date and time, and a duration is shown only when the sample has a later end time. Menstrual cycle sensors and the menstrual cycle calendar also start disabled.
 
 Options:
 
@@ -65,20 +59,6 @@ If the secret is forgotten, reconfigure the integration to rotate it, then paste
 
 Data already stored in Home Assistant history stays until you remove it from the recorder.
 
-## Documentation
-
-- [Setup, options, and troubleshooting](doc/home-assistant.md)
-- [Data flow](doc/data-flow.md)
-- [Privacy](doc/privacy.md)
-
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
-
-## Test
-
-```bash
-python -m pip install -r requirements-dev.txt
-python -m pytest --cov=custom_components.apple_health_exporter_for_ha --cov-report=term-missing
-python -m mypy custom_components/apple_health_exporter_for_ha
-```
