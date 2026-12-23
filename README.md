@@ -2,7 +2,7 @@
 
 Apple Health Exporter for HA is a Home Assistant custom integration that receives selected Apple Health data from the iPhone app. iPhone App is not published, yet.
 
-The integration is `local_push`. The iPhone posts to a Home Assistant webhook. Home Assistant does not poll the phone and does not contact Apple.
+The integration is `local_push`. The app posts to a Home Assistant webhook created by this integration.
 
 ## Requirements
 
