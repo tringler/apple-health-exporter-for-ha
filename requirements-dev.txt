@@ -1,0 +1,7 @@
+# File: requirements-dev.txt
+# Description: Test dependencies pinned to the Home Assistant release used by this integration.
+
+pytest-homeassistant==2026.12.3
+pytest-cov==7.0.0
+mypy==1.19.1
+habluetooth==7.2.1

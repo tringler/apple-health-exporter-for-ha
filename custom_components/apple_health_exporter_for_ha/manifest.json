@@ -1,0 +1,17 @@
+{
+  "domain": "apple_health_exporter_for_ha",
+  "name": "Apple Health Exporter for HA",
+  "after_dependencies": ["frontend", "recorder"],
+  "categories": ["health_wellbeing"],
+  "codeowners": ["@tringler"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "dependencies": ["http", "webhook"],
+  "documentation": "https://github.com/tringler/apple-health-exporter-for-ha",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/tringler/apple-health-exporter-for-ha/issues",
+  "quality_scale": "custom",
+  "requirements": [],
+  "version": "1.0.0"
+}

@@ -1,0 +1,180 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Apple Health Exporter for HA",
+        "description": "Create a webhook that the iPhone app can post Health data to.",
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "Shown as the integration title in Home Assistant."
+        }
+      },
+      "confirm": {
+        "title": "Copy these values into the iPhone app",
+        "description": "Copy the complete webhook URL and the secret into Health Export for HA → Settings, tap Test connection, then submit this form.\n\n`{webhook_url}`",
+        "data": {
+          "webhook_url": "Webhook URL",
+          "secret": "Secret"
+        },
+        "data_description": {
+          "webhook_url": "Complete webhook URL for the iPhone app.",
+          "secret": "Shared secret for the iPhone app."
+        }
+      },
+      "reconfigure": {
+        "title": "Rotate Apple Health Exporter for HA secret",
+        "description": "A new secret was generated. Copy the webhook URL and secret into the iPhone app, tap Test connection, then submit this form.\n\n`{webhook_url}`",
+        "data": {
+          "webhook_url": "Webhook URL",
+          "secret": "Secret"
+        },
+        "data_description": {
+          "webhook_url": "Complete webhook URL for the iPhone app.",
+          "secret": "New shared secret for the iPhone app."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Apple Health Exporter for HA",
+        "description": "The previous secret was rejected. Copy the webhook URL and the new secret into the iPhone app, tap Test connection, then submit this form.\n\n`{webhook_url}`",
+        "data": {
+          "webhook_url": "Webhook URL",
+          "secret": "Secret"
+        },
+        "data_description": {
+          "webhook_url": "Complete webhook URL for the iPhone app.",
+          "secret": "New shared secret for the iPhone app."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The iPhone did not reach this webhook. Paste the URL and secret into the app and tap Test connection."
+    },
+    "abort": {
+      "already_configured": "This iPhone is already configured.",
+      "cannot_connect": "Home Assistant could not generate a webhook URL.",
+      "reconfigure_successful": "The Apple Health Exporter for HA secret was updated.",
+      "reauth_successful": "The Apple Health Exporter for HA secret was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Apple Health Exporter for HA options",
+        "data": {
+          "stale_after_hours": "Stale after hours",
+          "enable_sensors_with_data": "Enable sensors that have data"
+        },
+        "data_description": {
+          "stale_after_hours": "Mark sensors unavailable if the iPhone has not synced for this many hours.",
+          "enable_sensors_with_data": "Turn on every metric sensor created from a Health value the iPhone has already synced."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "steps": { "name": "Steps" },
+      "walking_running_distance": { "name": "Walking + Running Distance" },
+      "cycling_distance": { "name": "Cycling Distance" },
+      "swimming_distance": { "name": "Swimming Distance" },
+      "wheelchair_distance": { "name": "Wheelchair Distance" },
+      "flights_climbed": { "name": "Floors Climbed" },
+      "active_energy": { "name": "Active Energy" },
+      "resting_energy": { "name": "Resting Energy" },
+      "exercise_time": { "name": "Exercise Time" },
+      "stand_time": { "name": "Stand Time" },
+      "move_time": { "name": "Move Time" },
+      "swimming_strokes": { "name": "Swimming Strokes" },
+      "push_count": { "name": "Push Count" },
+      "vo2_max": { "name": "VO2 Max" },
+      "weight": { "name": "Weight" },
+      "body_mass_index": { "name": "Body Mass Index" },
+      "body_fat": { "name": "Body Fat" },
+      "lean_body_mass": { "name": "Lean Body Mass" },
+      "height": { "name": "Height" },
+      "waist_circumference": { "name": "Waist Circumference" },
+      "heart_rate": { "name": "Heart Rate" },
+      "resting_heart_rate": { "name": "Resting Heart Rate" },
+      "walking_heart_rate": { "name": "Walking Heart Rate" },
+      "heart_rate_variability": { "name": "Heart Rate Variability" },
+      "heart_rate_recovery": { "name": "Heart Rate Recovery" },
+      "afib_burden": { "name": "AFib Burden" },
+      "blood_oxygen": { "name": "Blood Oxygen" },
+      "respiratory_rate": { "name": "Respiratory Rate" },
+      "body_temperature": { "name": "Body Temperature" },
+      "basal_body_temperature": { "name": "Basal Body Temperature" },
+      "sleeping_wrist_temperature": { "name": "Sleeping Wrist Temperature" },
+      "blood_pressure_systolic": { "name": "Blood Pressure Systolic" },
+      "blood_pressure_diastolic": { "name": "Blood Pressure Diastolic" },
+      "blood_glucose": { "name": "Blood Glucose" },
+      "water": { "name": "Water" },
+      "dietary_energy": { "name": "Dietary Energy" },
+      "protein": { "name": "Protein" },
+      "carbohydrates": { "name": "Carbohydrates" },
+      "fat": { "name": "Fat" },
+      "sugar": { "name": "Sugar" },
+      "fiber": { "name": "Fiber" },
+      "caffeine": { "name": "Caffeine" },
+      "sodium": { "name": "Sodium" },
+      "walking_speed": { "name": "Walking Speed" },
+      "walking_step_length": { "name": "Walking Step Length" },
+      "walking_asymmetry": { "name": "Walking Asymmetry" },
+      "double_support": { "name": "Double Support" },
+      "walking_steadiness": { "name": "Walking Steadiness" },
+      "stair_ascent_speed": { "name": "Stair Ascent Speed" },
+      "stair_descent_speed": { "name": "Stair Descent Speed" },
+      "six_minute_walk": { "name": "Six Minute Walk" },
+      "time_in_daylight": { "name": "Time in Daylight" },
+      "environmental_audio": { "name": "Environmental Audio" },
+      "headphone_audio": { "name": "Headphone Audio" },
+      "sleep": { "name": "Sleep" },
+      "sleep_hours": { "name": "Sleep Hours" },
+      "activity_rings": { "name": "Activity Rings" },
+      "move_ring": { "name": "Move Ring" },
+      "exercise_ring": { "name": "Exercise Ring" },
+      "stand_ring": { "name": "Stand Ring" },
+      "move_ring_percent": { "name": "Move Ring Percent" },
+      "exercise_ring_percent": { "name": "Exercise Ring Percent" },
+      "stand_ring_percent": { "name": "Stand Ring Percent" },
+      "activity_move_mode": { "name": "Activity Move Mode" },
+      "biological_sex": { "name": "Biological Sex" },
+      "wheelchair_use": { "name": "Wheelchair Use" },
+      "last_sexual_activity": { "name": "Last Sexual Activity" },
+      "last_sexual_activity_duration": { "name": "Last Sexual Activity Duration" },
+      "last_menstrual_cycle_duration": { "name": "Last Menstrual Cycle Duration" },
+      "last_period_start": { "name": "Last Period Start" },
+      "last_workout": { "name": "Last Workout" },
+      "last_workout_duration": { "name": "Last Workout Duration" },
+      "last_workout_energy": { "name": "Last Workout Energy" },
+      "workout_count": { "name": "Workout Count" },
+      "last_sync": { "name": "Last Sync" },
+      "health_metric": { "name": "{name}" }
+    },
+    "calendar": {
+      "workouts": { "name": "Workouts" },
+      "sexual_activity": { "name": "Sexual Activity" },
+      "menstrual_cycle": { "name": "Menstrual Cycle" }
+    }
+  },
+  "exceptions": {
+    "webhook_id_missing": {
+      "message": "The Apple Health Exporter for HA webhook id is missing."
+    }
+  },
+  "issues": {
+    "no_sync": {
+      "title": "Waiting for the first Apple Health Exporter for HA sync",
+      "description": "Open the iPhone app and tap Sync now after pasting the webhook URL and secret."
+    },
+    "stale_sync": {
+      "title": "Apple Health Exporter for HA sync is stale",
+      "description": "The iPhone has not posted Health data recently. Open the app and sync, or check the webhook URL."
+    },
+    "invalid_secret": {
+      "title": "Apple Health Exporter for HA webhook secret was rejected",
+      "description": "Reconfigure the integration and paste the new secret into the iPhone app."
+    }
+  }
+}

@@ -1,0 +1,23 @@
+# Secrets and local config
+.env
+.env.*
+
+# Apple Health exports contain personal health data
+export.zip
+export.xml
+apple_health_export/
+*.zip
+
+# Python
+.venv/
+__pycache__/
+.coverage
+.mypy_cache/
+.pytest_cache/
+
+# OS
+.DS_Store
+
+# Local editor files
+.idea/
+.vscode/

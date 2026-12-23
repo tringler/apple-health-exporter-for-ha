@@ -1,0 +1,28 @@
+# File: pyproject.toml
+# Description: Test and typing configuration for the Apple Health Home Assistant integration.
+
+[project]
+name = "apple-health-exporter-for-ha"
+version = "1.0.0"
+description = "Home Assistant integration for selected Apple Health data"
+requires-python = ">=3.14.2"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-p no:respx"
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["custom_components/apple_health_exporter_for_ha"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+packages = ["custom_components.apple_health_exporter_for_ha"]
