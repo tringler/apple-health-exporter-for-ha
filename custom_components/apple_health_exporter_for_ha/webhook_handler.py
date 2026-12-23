@@ -9,10 +9,12 @@ from aiohttp.web import HTTPRequestEntityTooLarge, Request, Response
 
 from homeassistant.core import HomeAssistant
 
+from .apply_metric_sensor_enablement import apply_metric_sensor_enablement
 from .authenticate_webhook import extract_webhook_secret
 from .const import KIND_PING
 from .coordinator import AppleHealthConfigEntry
 from .parse_sync_payload import PayloadError, parse_sync_payload
+from .reload_after_enabling_sensors import reload_after_enabling_sensors
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,6 +58,8 @@ async def async_handle_webhook(
         _LOGGER.exception("Apple Health sync failed")
         return Response(status=HTTPStatus.INTERNAL_SERVER_ERROR, text="sync failed")
 
+    if apply_metric_sensor_enablement(hass, entry):
+        reload_after_enabling_sensors(hass, entry)
     return Response(status=HTTPStatus.OK, text="ok")
 
 

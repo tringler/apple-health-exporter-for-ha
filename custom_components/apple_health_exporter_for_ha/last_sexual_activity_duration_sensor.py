@@ -8,6 +8,7 @@ from .coordinator import AppleHealthCoordinator
 from .entity import AppleHealthEntity
 from .latest_sexual_activity import latest_sexual_activity
 from .metric_catalog import LAST_SEXUAL_ACTIVITY_DURATION
+from .reading_uses_whole_number import reading_uses_whole_number
 from .sexual_activity_duration import sexual_activity_duration
 
 
@@ -22,6 +23,10 @@ class AppleHealthLastSexualActivityDurationSensor(AppleHealthEntity, SensorEntit
         self._attr_state_class = LAST_SEXUAL_ACTIVITY_DURATION.state_class
         self._attr_native_unit_of_measurement = LAST_SEXUAL_ACTIVITY_DURATION.unit
         self._attr_entity_registry_enabled_default = False
+        if reading_uses_whole_number(
+            "last_sexual_activity_duration", LAST_SEXUAL_ACTIVITY_DURATION.unit
+        ):
+            self._attr_suggested_display_precision = 0
 
     @property
     def native_value(self) -> float | None:

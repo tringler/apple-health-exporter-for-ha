@@ -22,14 +22,14 @@ def test_parse_rounds_metric_workout_and_history_values(sync_payload: dict) -> N
     """Parsed sync values keep at most two decimal places."""
     sync_payload["metrics"][1]["value"] = 72.4567
     sync_payload["workouts"][0]["duration_min"] = 8.126
-    sync_payload["workouts"][0]["energy_kcal"] = 462.555
+    sync_payload["workouts"][0]["energy_kcal"] = 462.4
     sync_payload["history"][0]["points"][0]["sum"] = 400.129
     sync_payload["history"][0]["points"][0]["state"] = 400.129
 
     payload = parse_sync_payload(sync_payload)
 
-    assert payload.metrics[1].value == 72.46
-    assert payload.workouts[0].duration_min == 8.13
-    assert payload.workouts[0].energy_kcal == 462.56
-    assert payload.history[0].points[0].sum == 400.13
-    assert payload.history[0].points[0].state == 400.13
+    assert payload.metrics[1].value == 72.0
+    assert payload.workouts[0].duration_min == 8.0
+    assert payload.workouts[0].energy_kcal == 462.0
+    assert payload.history[0].points[0].sum == 400.0
+    assert payload.history[0].points[0].state == 400.0

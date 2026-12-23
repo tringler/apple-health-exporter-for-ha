@@ -62,7 +62,7 @@ def test_default_metrics_are_enabled_and_optional_metrics_are_not() -> None:
 
 
 def test_option_enables_optional_metrics_that_have_data() -> None:
-    """The option starts extra synced metrics enabled."""
+    """The option starts extra metrics enabled only after a value has been synced."""
     from types import SimpleNamespace
 
     from custom_components.apple_health_exporter_for_ha.metric_sensor_starts_enabled import (
@@ -73,7 +73,8 @@ def test_option_enables_optional_metrics_that_have_data() -> None:
     enabled_entry = SimpleNamespace(options={"enable_sensors_with_data": True})
     assert metric_sensor_starts_enabled(default_entry, "stepCount")  # type: ignore[arg-type]
     assert not metric_sensor_starts_enabled(default_entry, "headache")  # type: ignore[arg-type]
-    assert metric_sensor_starts_enabled(enabled_entry, "headache")  # type: ignore[arg-type]
+    assert not metric_sensor_starts_enabled(enabled_entry, "headache")  # type: ignore[arg-type]
+    assert metric_sensor_starts_enabled(enabled_entry, "headache", True)  # type: ignore[arg-type]
 
 
 def test_webhook_lookup_returns_none() -> None:

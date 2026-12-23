@@ -29,7 +29,7 @@ def activity_rings_state(sample: MetricSample) -> str | float:
     ):
         return sample.value
     return (
-        f"{format_ring_number(move)}/{format_ring_number(move_goal)} {move_unit}, "
-        f"{format_ring_number(exercise)}/{format_ring_number(exercise_goal)} min, "
-        f"{format_ring_number(stand)}/{format_ring_number(stand_goal)} h"
+        f"{format_ring_number(move, move_unit)}/{format_ring_number(move_goal, move_unit)} {move_unit}, "
+        f"{format_ring_number(exercise, 'min')}/{format_ring_number(exercise_goal, 'min')} min, "
+        f"{format_ring_number(stand, 'h', 'appleStandHour')}/{format_ring_number(stand_goal, 'h', 'appleStandHour')} h"
     )

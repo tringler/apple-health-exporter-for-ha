@@ -30,6 +30,8 @@ from .metric_catalog import (
 )
 from .ring_percent_sensor import AppleHealthRingPercentSensor
 from .ring_sensor import AppleHealthRingSensor
+from .round_kcal_value import round_kcal_value
+from .reading_uses_whole_number import reading_uses_whole_number
 from .metric_native_value import metric_native_value
 from .metric_sensor_options import metric_sensor_options
 from .last_menstrual_cycle_duration_sensor import (
@@ -40,7 +42,11 @@ from .last_sexual_activity_sensor import AppleHealthLastSexualActivitySensor
 from .last_sexual_activity_duration_sensor import (
     AppleHealthLastSexualActivityDurationSensor,
 )
+from .metric_catalog_aggregation import metric_catalog_aggregation
+from .metric_catalog_unit import metric_catalog_unit
+from .metric_sensor_display_name import metric_sensor_display_name
 from .metric_sensor_starts_enabled import metric_sensor_starts_enabled
+from .selectable_metric_sensor_ids import selectable_metric_sensor_ids
 from .sleep_hours import sleep_hours
 
 PARALLEL_UPDATES = 0
@@ -51,7 +57,7 @@ async def async_setup_entry(
     entry: AppleHealthConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Apple Health sensors and add new metrics after later syncs."""
+    """Set up Apple Health sensors for the catalog and later unknown metrics."""
     coordinator = entry.runtime_data
     known: set[str] = set()
 
@@ -95,7 +101,7 @@ async def async_setup_entry(
         ),
     ]
     async_add_entities(entities)
-    _add_metric_entities(set(coordinator.metrics))
+    _add_metric_entities(set(coordinator.metrics) | selectable_metric_sensor_ids())
     entry.async_on_unload(coordinator.async_add_metric_listener(_add_metric_entities))
 
 
@@ -106,25 +112,33 @@ class AppleHealthMetricSensor(AppleHealthEntity, SensorEntity):
         """Create a metric sensor from the catalog."""
         super().__init__(coordinator, metric_id)
         sample = coordinator.metrics.get(metric_id)
-        aggregation = sample.aggregation if sample is not None else "latest"
-        unit = sample.unit if sample is not None else ""
+        aggregation = (
+            sample.aggregation
+            if sample is not None
+            else metric_catalog_aggregation(metric_id)
+        )
+        unit = sample.unit if sample is not None else metric_catalog_unit(metric_id)
         self._catalog = catalog_entry_for(metric_id, aggregation, unit)
         if metric_id in METRIC_CATALOG:
             self._attr_translation_key = self._catalog.translation_key
         else:
             self._attr_translation_key = "health_metric"
             self._attr_translation_placeholders = {
-                "name": sample.name if sample is not None else metric_id
+                "name": metric_sensor_display_name(
+                    metric_id, sample.name if sample is not None else None
+                )
             }
         self._attr_device_class = self._catalog.device_class
         self._attr_state_class = self._catalog.state_class
         self._attr_native_unit_of_measurement = self._catalog.unit
         self._attr_entity_registry_enabled_default = metric_sensor_starts_enabled(
-            coordinator.entry, metric_id
+            coordinator.entry, metric_id, sample is not None
         )
         options = metric_sensor_options(metric_id)
         if options is not None:
             self._attr_options = options
+        if reading_uses_whole_number(metric_id, self._catalog.unit):
+            self._attr_suggested_display_precision = 0
 
     @property
     def native_value(self) -> str | float | None:
@@ -170,6 +184,8 @@ class AppleHealthStaticSensor(AppleHealthEntity, SensorEntity):
         self._attr_state_class = catalog.state_class
         self._attr_native_unit_of_measurement = catalog.unit
         self._attr_entity_category = entity_category
+        if reading_uses_whole_number(key, catalog.unit):
+            self._attr_suggested_display_precision = 0
 
     @property
     def native_value(self) -> str | float | datetime | None:
@@ -191,7 +207,9 @@ class AppleHealthStaticSensor(AppleHealthEntity, SensorEntity):
         if self._key == "last_workout_duration":
             return workout.duration_min
         if self._key == "last_workout_energy":
-            return workout.energy_kcal
+            if workout.energy_kcal is None:
+                return None
+            return round_kcal_value(workout.energy_kcal)
         return None
 
     @property
@@ -214,5 +232,5 @@ class AppleHealthStaticSensor(AppleHealthEntity, SensorEntity):
             "workout_uuid": workout.uuid,
         }
         if workout.energy_kcal is not None:
-            attributes["energy_kcal"] = workout.energy_kcal
+            attributes["energy_kcal"] = round_kcal_value(workout.energy_kcal)
         return attributes

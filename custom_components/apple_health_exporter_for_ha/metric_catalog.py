@@ -19,9 +19,6 @@ from homeassistant.const import (
     UnitOfVolume,
 )
 
-from .const import SUM_AGGREGATIONS
-from .health_display_unit import health_display_unit
-
 
 @dataclass(frozen=True, slots=True)
 class MetricCatalogEntry:
@@ -42,25 +39,15 @@ def catalog_entry_for(metric_id: str, aggregation: str, unit: str) -> MetricCata
 
     Generic count and value units are replaced with the unit that matches the metric.
     """
-    display_unit = health_display_unit(metric_id, aggregation, unit)
     known = METRIC_CATALOG.get(metric_id)
     if known is not None:
         return known
-    is_sum = aggregation in SUM_AGGREGATIONS
-    state_class = SensorStateClass.TOTAL if is_sum else SensorStateClass.MEASUREMENT
-    return MetricCatalogEntry(
-        translation_key=metric_id,
-        device_class=None,
-        state_class=state_class,
-        unit=display_unit or None,
-        unit_class=_unit_class_for(display_unit),
-        icon="mdi:heart-pulse",
-        has_sum=is_sum,
-        has_mean=not is_sum,
-    )
+    from .generic_metric_catalog_entry import generic_metric_catalog_entry
+
+    return generic_metric_catalog_entry(metric_id, aggregation, unit)
 
 
-def _unit_class_for(unit: str) -> str | None:
+def unit_class_for(unit: str) -> str | None:
     """Map a unit string to a Home Assistant unit conversion class."""
     mapping = {
         "kg": "mass",
@@ -96,7 +83,7 @@ def _sum_today(
         device_class=device_class,
         state_class=SensorStateClass.TOTAL,
         unit=unit,
-        unit_class=unit_class if unit_class is not None else _unit_class_for(unit),
+        unit_class=unit_class if unit_class is not None else unit_class_for(unit),
         icon=icon,
         has_sum=True,
         has_mean=False,
@@ -116,7 +103,7 @@ def _latest(
         device_class=device_class,
         state_class=SensorStateClass.MEASUREMENT,
         unit=unit,
-        unit_class=unit_class if unit_class is not None else _unit_class_for(unit or ""),
+        unit_class=unit_class if unit_class is not None else unit_class_for(unit or ""),
         icon=icon,
         has_sum=False,
         has_mean=True,

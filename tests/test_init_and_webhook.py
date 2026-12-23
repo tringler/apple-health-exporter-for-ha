@@ -453,8 +453,17 @@ async def test_optional_metric_sensor_starts_disabled(
     secret: str,
     sync_payload: dict[str, Any],
 ) -> None:
-    """A synced metric outside the default set is created disabled."""
+    """A metric outside the default set exists after setup and stays disabled."""
     await _setup(hass, mock_config_entry)
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{mock_config_entry.entry_id}_headache"
+    )
+    assert entity_id is not None
+    registry_entry = registry.async_get(entity_id)
+    assert registry_entry is not None
+    assert registry_entry.disabled_by is not None
+
     client = await hass_client()
     payload = dict(sync_payload)
     payload["metrics"] = [
@@ -475,11 +484,6 @@ async def test_optional_metric_sensor_starts_disabled(
     assert response.status == 200
     await hass.async_block_till_done()
 
-    registry = er.async_get(hass)
-    entity_id = registry.async_get_entity_id(
-        "sensor", DOMAIN, f"{mock_config_entry.entry_id}_headache"
-    )
-    assert entity_id is not None
     registry_entry = registry.async_get(entity_id)
     assert registry_entry is not None
     assert registry_entry.disabled_by is not None
@@ -536,7 +540,7 @@ async def test_enable_sensors_with_data_option_enables_optional_metric(
     registry_entry = registry.async_get(entity_id)
     assert registry_entry is not None
     assert registry_entry.disabled_by is None
-    assert _entity_state(hass, mock_config_entry, "headache") == "1.0"
+    assert _entity_state(hass, mock_config_entry, "headache") == "Not Present"
 
 
 async def test_optional_metric_starts_enabled_when_option_is_on(
@@ -547,7 +551,7 @@ async def test_optional_metric_starts_enabled_when_option_is_on(
     secret: str,
     sync_payload: dict[str, Any],
 ) -> None:
-    """New optional sensors start enabled when the option is already on."""
+    """Optional sensors stay disabled until a sync arrives, even when the option is on."""
     mock_config_entry.add_to_hass(hass)
     hass.config_entries.async_update_entry(
         mock_config_entry,
@@ -555,6 +559,15 @@ async def test_optional_metric_starts_enabled_when_option_is_on(
     )
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
     await hass.async_block_till_done()
+
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        "sensor", DOMAIN, f"{mock_config_entry.entry_id}_headache"
+    )
+    assert entity_id is not None
+    registry_entry = registry.async_get(entity_id)
+    assert registry_entry is not None
+    assert registry_entry.disabled_by is not None
 
     client = await hass_client()
     payload = dict(sync_payload)
@@ -576,15 +589,10 @@ async def test_optional_metric_starts_enabled_when_option_is_on(
     assert response.status == 200
     await hass.async_block_till_done()
 
-    registry = er.async_get(hass)
-    entity_id = registry.async_get_entity_id(
-        "sensor", DOMAIN, f"{mock_config_entry.entry_id}_headache"
-    )
-    assert entity_id is not None
     registry_entry = registry.async_get(entity_id)
     assert registry_entry is not None
     assert registry_entry.disabled_by is None
-    assert _entity_state(hass, mock_config_entry, "headache") == "1.0"
+    assert _entity_state(hass, mock_config_entry, "headache") == "Not Present"
 
 
 async def test_existing_optional_metric_sensor_is_disabled_once(

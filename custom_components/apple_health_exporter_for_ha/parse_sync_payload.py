@@ -11,7 +11,9 @@ from .const import KIND_PING, KIND_SYNC, SCHEMA_VERSION
 from .parse_menstrual_flow import parse_menstrual_flow
 from .parse_metric_attributes import parse_metric_attributes
 from .parse_sexual_activity import parse_sexual_activity
-from .round_health_value import round_health_value
+from .round_activity_ring_attributes import round_activity_ring_attributes
+from .round_health_reading import round_health_reading
+from .round_kcal_value import round_kcal_value
 from .sync_models import (
     DeviceInfoPayload,
     HistoryPoint,
@@ -100,16 +102,22 @@ def _parse_metric(value: Any) -> MetricSample:
     if not isinstance(value, dict):
         raise PayloadError("metric must be an object")
     measured_at = value.get("measured_at")
+    unit = _optional_str(value.get("unit"), "")
+    metric_id = _require_str(value.get("id"), "metric.id")
     return MetricSample(
-        id=_require_str(value.get("id"), "metric.id"),
+        id=metric_id,
         name=_require_str(value.get("name"), "metric.name"),
-        value=round_health_value(_require_float(value.get("value"), "metric.value")),
-        unit=_optional_str(value.get("unit"), ""),
+        value=round_health_reading(
+            _require_float(value.get("value"), "metric.value"), unit, metric_id
+        ),
+        unit=unit,
         aggregation=_require_str(value.get("aggregation"), "metric.aggregation"),
         measured_at=_parse_datetime(measured_at, "metric.measured_at")
         if measured_at is not None
         else None,
-        attributes=parse_metric_attributes(value.get("attributes")),
+        attributes=round_activity_ring_attributes(
+            parse_metric_attributes(value.get("attributes"))
+        ),
     )
 
 
@@ -124,12 +132,12 @@ def _parse_workout(value: Any) -> WorkoutRecord:
         source=_require_str(value.get("source"), "workout.source"),
         start=_parse_datetime(value.get("start"), "workout.start"),
         end=_parse_datetime(value.get("end"), "workout.end"),
-        duration_min=round_health_value(
-            _require_float(value.get("duration_min"), "workout.duration_min")
+        duration_min=round_health_reading(
+            _require_float(value.get("duration_min"), "workout.duration_min"), "min"
         ),
         energy_kcal=None
         if energy is None
-        else round_health_value(_require_float(energy, "workout.energy_kcal")),
+        else round_kcal_value(_require_float(energy, "workout.energy_kcal")),
     )
 
 
@@ -137,29 +145,31 @@ def _parse_history(value: Any) -> HistorySeries:
     """Parse one history series."""
     if not isinstance(value, dict):
         raise PayloadError("history item must be an object")
+    unit = _optional_str(value.get("unit"), "")
+    metric_id = _require_str(value.get("id"), "history.id")
     points = tuple(
-        _parse_history_point(item)
+        _parse_history_point(item, unit, metric_id)
         for item in _require_list(value.get("points"), "history.points")
     )
     return HistorySeries(
-        id=_require_str(value.get("id"), "history.id"),
-        unit=_optional_str(value.get("unit"), ""),
+        id=metric_id,
+        unit=unit,
         aggregation=_require_str(value.get("aggregation"), "history.aggregation"),
         points=points,
     )
 
 
-def _parse_history_point(value: Any) -> HistoryPoint:
+def _parse_history_point(value: Any, unit: str, metric_id: str) -> HistoryPoint:
     """Parse one history bucket."""
     if not isinstance(value, dict):
         raise PayloadError("history point must be an object")
     return HistoryPoint(
         start=_parse_datetime(value.get("start"), "history.point.start"),
-        state=_optional_float(value.get("state"), "history.point.state"),
-        sum=_optional_float(value.get("sum"), "history.point.sum"),
-        mean=_optional_float(value.get("mean"), "history.point.mean"),
-        min=_optional_float(value.get("min"), "history.point.min"),
-        max=_optional_float(value.get("max"), "history.point.max"),
+        state=_optional_reading(value.get("state"), "history.point.state", unit, metric_id),
+        sum=_optional_reading(value.get("sum"), "history.point.sum", unit, metric_id),
+        mean=_optional_reading(value.get("mean"), "history.point.mean", unit, metric_id),
+        min=_optional_reading(value.get("min"), "history.point.min", unit, metric_id),
+        max=_optional_reading(value.get("max"), "history.point.max", unit, metric_id),
     )
 
 
@@ -198,8 +208,10 @@ def _require_float(value: Any, field: str) -> float:
     return float(value)
 
 
-def _optional_float(value: Any, field: str) -> float | None:
-    """Return an optional numeric field rounded to two decimal places."""
+def _optional_reading(
+    value: Any, field: str, unit: str, metric_id: str
+) -> float | None:
+    """Return an optional history reading rounded for its unit."""
     if value is None:
         return None
-    return round_health_value(_require_float(value, field))
+    return round_health_reading(_require_float(value, field), unit, metric_id)

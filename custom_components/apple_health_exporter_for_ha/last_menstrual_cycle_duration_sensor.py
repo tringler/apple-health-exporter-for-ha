@@ -8,6 +8,7 @@ from .coordinator import AppleHealthCoordinator
 from .entity import AppleHealthEntity
 from .menstrual_cycle_length_days import menstrual_cycle_length_days
 from .menstrual_cycle_catalog import LAST_MENSTRUAL_CYCLE_DURATION
+from .reading_uses_whole_number import reading_uses_whole_number
 
 
 class AppleHealthLastMenstrualCycleDurationSensor(AppleHealthEntity, SensorEntity):
@@ -21,6 +22,10 @@ class AppleHealthLastMenstrualCycleDurationSensor(AppleHealthEntity, SensorEntit
         self._attr_state_class = LAST_MENSTRUAL_CYCLE_DURATION.state_class
         self._attr_native_unit_of_measurement = LAST_MENSTRUAL_CYCLE_DURATION.unit
         self._attr_entity_registry_enabled_default = False
+        if reading_uses_whole_number(
+            "last_menstrual_cycle_duration", LAST_MENSTRUAL_CYCLE_DURATION.unit
+        ):
+            self._attr_suggested_display_precision = 0
 
     @property
     def native_value(self) -> float | None:

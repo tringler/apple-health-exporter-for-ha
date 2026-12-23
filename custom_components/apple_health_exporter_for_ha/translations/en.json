@@ -68,7 +68,7 @@
         },
         "data_description": {
           "stale_after_hours": "Mark sensors unavailable if the iPhone has not synced for this many hours.",
-          "enable_sensors_with_data": "Turn on every metric sensor created from a Health value the iPhone has already synced."
+          "enable_sensors_with_data": "Turn on optional metric sensors after the iPhone has synced a value for them."
         }
       }
     }

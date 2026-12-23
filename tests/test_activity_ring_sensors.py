@@ -132,7 +132,7 @@ async def test_move_ring_uses_minutes_in_move_time_mode(
     assert entity_id is not None
     state = hass.states.get(entity_id)
     assert state is not None
-    assert state.state == "12.5"
+    assert state.state == "12.0"
     assert state.attributes["unit_of_measurement"] == "min"
     assert state.attributes["goal"] == 30.0
     assert await hass.config_entries.async_unload(mock_config_entry.entry_id)

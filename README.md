@@ -47,7 +47,7 @@ Use a webhook URL the iPhone can reach. Keep the webhook URL and secret private.
 Options:
 
 - **Stale after hours** marks sensors unavailable when the iPhone has not synced for that long. The default is 36 hours.
-- **Enable sensors that have data** turns on every metric sensor created from a value the iPhone has already synced.
+- **Enable sensors that have data** turns on optional sensors after the app has synced a value for them.
 
 If the secret is forgotten, reconfigure the integration to rotate it, then paste the new secret into the iPhone app and test the connection again.
 

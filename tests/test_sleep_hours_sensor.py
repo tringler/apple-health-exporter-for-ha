@@ -66,10 +66,10 @@ async def test_sleep_hours_sensor_keeps_minutes_and_adds_hours(
     hours = hass.states.get(hours_id)
     assert sleep is not None
     assert hours is not None
-    assert sleep.state == "316.16"
+    assert sleep.state == "316.0"
     assert sleep.attributes["unit_of_measurement"] == "min"
     assert sleep.attributes["hours"] == 5.27
     assert hours.state == "5.27"
     assert hours.attributes["unit_of_measurement"] == "h"
-    assert hours.attributes["minutes"] == 316.16
+    assert hours.attributes["minutes"] == 316.0
     assert await hass.config_entries.async_unload(mock_config_entry.entry_id)

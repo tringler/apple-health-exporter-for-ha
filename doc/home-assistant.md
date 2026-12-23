@@ -23,7 +23,7 @@ The webhook URL must be reachable from the iPhone. A local URL works only on the
 Open the integration and choose **Configure**.
 
 - **Stale after hours**: sensors become unavailable when the last sync is older than this value. Allowed range is 1 to 168. The default is 36.
-- **Enable sensors that have data**: turns on metric sensors that were created from a synced Health value.
+- **Enable sensors that have data**: turns on optional metric sensors after the iPhone has synced a value for them.
 
 ## Secret rotation
 
@@ -38,9 +38,9 @@ The old secret stays valid until the iPhone proves the new secret works.
 
 ## Entities
 
-Sensors appear only for metrics present in a sync, plus last-sync and workout sensors. Workouts appear on a calendar. Sexual activity sensors and the sexual activity calendar start disabled. Apple Health stores Sexual Activity as a date and time. A duration appears only when the Health sample has a later end time. Menstrual cycle sensors and the menstrual cycle calendar also start disabled. Last Menstrual Cycle Duration is the number of days between the two newest cycle starts. Activity Rings expose achieved progress, goals, and completion percent.
+Home Assistant creates a sensor for every Health type the iPhone app can select, plus last-sync, workout, activity ring, sexual activity, and menstrual cycle sensors. Default metrics start enabled. Other metric sensors start disabled until you enable them, or until **Enable sensors that have data** turns on the ones that already have a synced value. Sensors without data stay unknown. Workouts appear on a calendar. Sexual activity sensors and the sexual activity calendar start disabled. Apple Health stores Sexual Activity as a date and time. A duration appears only when the Health sample has a later end time. Menstrual cycle sensors and the menstrual cycle calendar also start disabled. Last Menstrual Cycle Duration is the number of days between the two newest cycle starts. Activity Rings expose achieved progress, goals, and completion percent.
 
-Numeric readings use two decimal places. Sleep is available in minutes and hours. Age uses years.
+Numeric readings use two decimal places. Counts, heart rates, durations, walking distances, sound levels, power, blood glucose, water, scores, kilocalories, blood pressure, and age use whole numbers. Sleep hours, weight, percentages, temperatures, speeds, and underwater depth keep two decimal places. Sleep is available in minutes and hours. Age uses years. Category and profile sensors such as Headache, Blood Type, and Skin Type show readable labels instead of HealthKit numbers.
 
 ## Removal
 
@@ -50,7 +50,7 @@ Delete the config entry, uninstall the integration, and restart Home Assistant i
 
 - **Test connection fails:** use the complete webhook URL, including `/api/webhook/...`, and the matching secret. The iPhone must be able to reach Home Assistant.
 - **Setup form fails:** finish Home Assistant setup only after Test connection succeeds.
-- **No sensors after setup:** open the iPhone app and tap **Sync now**. Sensors are created from the payload, not from the catalog alone.
+- **Sensors stay unknown:** open the iPhone app and tap **Sync now**. Catalog sensors exist after setup, and values appear after the first successful sync.
 - **Sensors unavailable:** the last sync is older than **Stale after hours**, or the iPhone has not synced yet.
 - **Secret rejected:** rotate the secret and update the iPhone app.
 - **Copy buttons missing:** hard-refresh the Home Assistant frontend after installing or updating the integration.

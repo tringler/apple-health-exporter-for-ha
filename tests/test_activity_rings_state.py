@@ -54,7 +54,7 @@ def test_activity_rings_state_uses_move_time_unit() -> None:
             "stand_goal": 12.0,
         }
     )
-    assert activity_rings_state(sample) == "12.5/30 min, 4/30 min, 8/12 h"
+    assert activity_rings_state(sample) == "12/30 min, 4/30 min, 8/12 h"
 
 
 def test_activity_rings_state_falls_back_to_closed_count() -> None:

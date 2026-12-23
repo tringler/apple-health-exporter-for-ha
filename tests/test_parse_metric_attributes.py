@@ -24,7 +24,7 @@ def _sync_with_metric(metric: dict) -> dict:
 
 
 def test_parse_metric_attributes_rounds_numbers() -> None:
-    """Numeric ring attributes are rounded to two decimal places."""
+    """Numeric ring attributes are rounded, and kilocalorie Move values become whole numbers."""
     payload = parse_sync_payload(
         _sync_with_metric(
             {
@@ -37,16 +37,18 @@ def test_parse_metric_attributes_rounds_numbers() -> None:
                     "move": 239.81600000000006,
                     "move_goal": 500,
                     "move_unit": "kcal",
-                    "exercise": 4,
+                    "exercise": 4.4,
                     "exercise_goal": 30,
-                    "stand": 8,
+                    "stand": 8.4,
                     "stand_goal": 12,
                 },
             }
         )
     )
-    assert payload.metrics[0].attributes["move"] == 239.82
+    assert payload.metrics[0].attributes["move"] == 240.0
     assert payload.metrics[0].attributes["move_unit"] == "kcal"
+    assert payload.metrics[0].attributes["exercise"] == 4.0
+    assert payload.metrics[0].attributes["stand"] == 8.0
 
 
 def test_parse_metric_without_attributes_uses_empty_dict() -> None:

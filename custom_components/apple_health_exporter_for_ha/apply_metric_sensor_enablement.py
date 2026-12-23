@@ -18,11 +18,11 @@ from .enable_sensors_with_data_enabled import enable_sensors_with_data_enabled
 
 def apply_metric_sensor_enablement(
     hass: HomeAssistant, entry: AppleHealthConfigEntry
-) -> None:
+) -> bool:
     """Enable sensors with data, or keep the one-time default disablement."""
     disable_optional_sexual_activity_entities(hass, entry)
     disable_optional_menstrual_cycle_entities(hass, entry)
     if enable_sensors_with_data_enabled(entry):
-        enable_metric_sensors_with_data(hass, entry)
-        return
+        return enable_metric_sensors_with_data(hass, entry)
     disable_optional_metric_sensors(hass, entry)
+    return False

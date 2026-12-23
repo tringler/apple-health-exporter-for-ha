@@ -8,9 +8,9 @@ from .metric_enabled_by_default import metric_enabled_by_default
 
 
 def metric_sensor_starts_enabled(
-    entry: AppleHealthConfigEntry, metric_id: str
+    entry: AppleHealthConfigEntry, metric_id: str, has_data: bool = False
 ) -> bool:
-    """Return True for default metrics or when every sensor with data is enabled."""
-    if enable_sensors_with_data_enabled(entry):
+    """Return True for default metrics, or optional metrics that already have data."""
+    if metric_enabled_by_default(metric_id):
         return True
-    return metric_enabled_by_default(metric_id)
+    return enable_sensors_with_data_enabled(entry) and has_data

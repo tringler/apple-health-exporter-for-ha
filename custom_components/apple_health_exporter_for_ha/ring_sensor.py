@@ -12,6 +12,9 @@ from .activity_ring_metrics_percent import activity_ring_metrics_percent
 from .coordinator import AppleHealthCoordinator
 from .entity import AppleHealthEntity
 from .metric_catalog import MetricCatalogEntry
+from .reading_uses_whole_number import reading_uses_whole_number
+from .ring_rounding_metric_id import ring_rounding_metric_id
+from .round_health_reading import round_health_reading
 from .sync_models import MetricSample
 
 _RING_BY_KEY = {
@@ -37,6 +40,15 @@ class AppleHealthRingSensor(AppleHealthEntity, SensorEntity):
         self._attr_translation_key = catalog.translation_key
         self._attr_state_class = catalog.state_class
 
+    @property
+    def suggested_display_precision(self) -> int | None:
+        """Show whole-number ring values without decimal places."""
+        if reading_uses_whole_number(
+            ring_rounding_metric_id(self._ring), self.native_unit_of_measurement
+        ):
+            return 0
+        return None
+
     def _sample(self) -> MetricSample | None:
         """Return the latest Activity Rings sample, if one has been synced."""
         return self.coordinator.metrics.get("activitySummary")
@@ -44,7 +56,13 @@ class AppleHealthRingSensor(AppleHealthEntity, SensorEntity):
     @property
     def native_value(self) -> float | None:
         """Return today's achieved value for this ring."""
-        return activity_ring_metrics_achieved(self.coordinator.metrics, self._ring)
+        achieved = activity_ring_metrics_achieved(self.coordinator.metrics, self._ring)
+        if achieved is None:
+            return None
+        unit = activity_ring_metrics_unit(self.coordinator.metrics, self._ring) or ""
+        return round_health_reading(
+            achieved, unit, ring_rounding_metric_id(self._ring)
+        )
 
     @property
     def native_unit_of_measurement(self) -> str | None:
@@ -64,7 +82,10 @@ class AppleHealthRingSensor(AppleHealthEntity, SensorEntity):
         goal = activity_ring_goal(sample, self._ring)
         percent = activity_ring_metrics_percent(self.coordinator.metrics, self._ring)
         if goal is not None:
-            attributes["goal"] = goal
+            unit = activity_ring_metrics_unit(self.coordinator.metrics, self._ring) or ""
+            attributes["goal"] = round_health_reading(
+                goal, unit, ring_rounding_metric_id(self._ring)
+            )
         if percent is not None:
             attributes["percent"] = percent
         return attributes
