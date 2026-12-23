@@ -11,10 +11,12 @@ SCHEMA_VERSION: Final = 1
 CONF_SECRET: Final = "secret"
 CONF_STALE_AFTER_HOURS: Final = "stale_after_hours"
 CONF_ENABLE_SENSORS_WITH_DATA: Final = "enable_sensors_with_data"
+CONF_ENABLE_HIGH_SENSITIVE_SENSORS: Final = "enable_high_sensitive_sensors"
 
 DEFAULT_NAME: Final = "Apple Health Exporter for HA"
 DEFAULT_STALE_AFTER_HOURS: Final = 36
 DEFAULT_ENABLE_SENSORS_WITH_DATA: Final = False
+DEFAULT_ENABLE_HIGH_SENSITIVE_SENSORS: Final = False
 MIN_STALE_AFTER_HOURS: Final = 1
 MAX_STALE_AFTER_HOURS: Final = 168
 

@@ -98,6 +98,52 @@ async def test_webhook_ping_and_sync(
     assert second.status == 200
 
 
+async def test_partial_metric_sync_updates_one_sensor_and_keeps_the_others(
+    hass: HomeAssistant,
+    hass_client: ClientSessionGenerator,
+    mock_config_entry: MockConfigEntry,
+    webhook_id: str,
+    secret: str,
+    sync_payload: dict[str, Any],
+) -> None:
+    """A live metric push updates that sensor and leaves the other readings in place."""
+    await _setup(hass, mock_config_entry)
+    client = await hass_client()
+    first = await client.post(
+        f"/api/webhook/{webhook_id}",
+        json=sync_payload,
+        headers={"Authorization": f"Bearer {secret}"},
+    )
+    assert first.status == 200
+    await hass.async_block_till_done()
+
+    partial = dict(sync_payload)
+    partial["synced_at"] = sync_payload["synced_at"]
+    partial["metrics"] = [
+        {
+            "id": "stepCount",
+            "name": "Steps",
+            "value": 1800,
+            "unit": "steps",
+            "aggregation": "sumToday",
+        }
+    ]
+    partial["workouts"] = []
+    partial["history"] = []
+    response = await client.post(
+        f"/api/webhook/{webhook_id}",
+        json=partial,
+        headers={"Authorization": f"Bearer {secret}"},
+    )
+    assert response.status == 200
+    await hass.async_block_till_done()
+
+    assert _entity_state(hass, mock_config_entry, "stepCount") == "1800.0"
+    assert _entity_state(hass, mock_config_entry, "heartRate") == "72.0"
+    assert _entity_state(hass, mock_config_entry, "workout_count") == "2"
+    assert await hass.config_entries.async_unload(mock_config_entry.entry_id)
+
+
 async def test_webhook_auth_and_payload_errors(
     hass: HomeAssistant,
     hass_client: ClientSessionGenerator,

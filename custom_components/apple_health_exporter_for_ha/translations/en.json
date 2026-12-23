@@ -64,11 +64,13 @@
         "title": "Apple Health Exporter for HA options",
         "data": {
           "stale_after_hours": "Stale after hours",
-          "enable_sensors_with_data": "Enable sensors that have data"
+          "enable_sensors_with_data": "Auto-Enable sensors",
+          "enable_high_sensitive_sensors": "Auto-Enable high sensitive sensors"
         },
         "data_description": {
-          "stale_after_hours": "Mark sensors unavailable if the iPhone has not synced for this many hours.",
-          "enable_sensors_with_data": "Turn on optional metric sensors after the iPhone has synced a value for them."
+          "stale_after_hours": "Mark sensors unavailable if the iOS app has not synced for this many hours.",
+          "enable_sensors_with_data": "Turn on sensors if they report any data.",
+          "enable_high_sensitive_sensors": "Turn on high-sensitive sensors like sexual activity and menstrual cycle sensors if they report data."
         }
       }
     }
@@ -142,8 +144,12 @@
       "biological_sex": { "name": "Biological Sex" },
       "wheelchair_use": { "name": "Wheelchair Use" },
       "last_sexual_activity": { "name": "Last Sexual Activity" },
-      "last_sexual_activity_duration": { "name": "Last Sexual Activity Duration" },
-      "last_menstrual_cycle_duration": { "name": "Last Menstrual Cycle Duration" },
+      "last_sexual_activity_duration": {
+        "name": "Last Sexual Activity Duration"
+      },
+      "last_menstrual_cycle_duration": {
+        "name": "Last Menstrual Cycle Duration"
+      },
       "last_period_start": { "name": "Last Period Start" },
       "last_workout": { "name": "Last Workout" },
       "last_workout_duration": { "name": "Last Workout Duration" },

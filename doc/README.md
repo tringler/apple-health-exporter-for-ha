@@ -3,3 +3,4 @@
 - [Home Assistant setup](home-assistant.md)
 - [Data flow](data-flow.md)
 - [Privacy](privacy.md)
+- [Releases](releases.md)

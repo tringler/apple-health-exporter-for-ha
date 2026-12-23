@@ -1,0 +1,88 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: ["Validate"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Publish GitHub release
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout validated commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Skip release commits
+        id: skip
+        run: |
+          message=$(git log -1 --pretty=%B)
+          if printf '%s' "$message" | grep -Fq '[skip release]'; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python
+        if: steps.skip.outputs.skip != 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+
+      - name: Determine release version
+        if: steps.skip.outputs.skip != 'true'
+        id: version
+        run: |
+          git fetch --tags --force
+          version=$(PYTHONPATH=scripts python scripts/print_next_release_version.py)
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          current=$(PYTHONPATH=scripts python -c "from pathlib import Path; from read_manifest_version import read_manifest_version; print(read_manifest_version(Path('custom_components/apple_health_exporter_for_ha/manifest.json')))")
+          if [ "$version" = "$current" ]; then
+            echo "bumped=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "bumped=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Write bumped version
+        if: steps.skip.outputs.skip != 'true' && steps.version.outputs.bumped == 'true'
+        run: PYTHONPATH=scripts python scripts/apply_release_version.py "${{ steps.version.outputs.version }}"
+
+      - name: Commit bumped version
+        if: steps.skip.outputs.skip != 'true' && steps.version.outputs.bumped == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add custom_components/apple_health_exporter_for_ha/manifest.json pyproject.toml
+          git commit -m "Bump version to ${{ steps.version.outputs.version }} [skip release]"
+          git push origin HEAD:main
+
+      - name: Create GitHub release
+        if: steps.skip.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${{ steps.version.outputs.version }}"
+          previous=$(git tag --list --sort=-v:refname | awk -v current="$version" '$0 != current { print; exit }')
+          if [ -n "$previous" ]; then
+            notes=$(git log "${previous}..HEAD" --pretty=format:'- %s')
+          else
+            notes=$(git log --pretty=format:'- %s')
+          fi
+          if [ -z "$notes" ]; then
+            notes="Release ${version}"
+          fi
+          gh release create "$version" --title "$version" --notes "$notes"

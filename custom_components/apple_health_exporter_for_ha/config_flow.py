@@ -18,9 +18,11 @@ from homeassistant.helpers.network import NoURLAvailableError
 import probatio
 
 from .const import (
+    CONF_ENABLE_HIGH_SENSITIVE_SENSORS,
     CONF_ENABLE_SENSORS_WITH_DATA,
     CONF_SECRET,
     CONF_STALE_AFTER_HOURS,
+    DEFAULT_ENABLE_HIGH_SENSITIVE_SENSORS,
     DEFAULT_ENABLE_SENSORS_WITH_DATA,
     DEFAULT_NAME,
     DEFAULT_STALE_AFTER_HOURS,
@@ -209,7 +211,7 @@ class AppleHealthOptionsFlow(OptionsFlowWithReload):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the stale timeout and whether sensors with data start enabled."""
+        """Ask for the stale timeout and the sensor enablement switches."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
 
@@ -218,6 +220,10 @@ class AppleHealthOptionsFlow(OptionsFlowWithReload):
         )
         current_enable = self.config_entry.options.get(
             CONF_ENABLE_SENSORS_WITH_DATA, DEFAULT_ENABLE_SENSORS_WITH_DATA
+        )
+        current_high_sensitive = self.config_entry.options.get(
+            CONF_ENABLE_HIGH_SENSITIVE_SENSORS,
+            DEFAULT_ENABLE_HIGH_SENSITIVE_SENSORS,
         )
         return self.async_show_form(
             step_id="init",
@@ -231,6 +237,10 @@ class AppleHealthOptionsFlow(OptionsFlowWithReload):
                     ),
                     probatio.Required(
                         CONF_ENABLE_SENSORS_WITH_DATA, default=current_enable
+                    ): bool,
+                    probatio.Required(
+                        CONF_ENABLE_HIGH_SENSITIVE_SENSORS,
+                        default=current_high_sensitive,
                     ): bool,
                 }
             ),

@@ -11,6 +11,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from pytest_homeassistant.typing import ClientSessionGenerator
 
 from custom_components.apple_health_exporter_for_ha.const import (
+    CONF_ENABLE_HIGH_SENSITIVE_SENSORS,
     CONF_ENABLE_SENSORS_WITH_DATA,
     CONF_SECRET,
     CONF_STALE_AFTER_HOURS,
@@ -304,7 +305,7 @@ async def test_reauth_cannot_connect(
 async def test_options_flow(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry
 ) -> None:
-    """Options store the stale timeout and the enable-sensors-with-data switch."""
+    """Options store the stale timeout and both sensor enablement switches."""
     mock_config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
@@ -314,10 +315,12 @@ async def test_options_flow(
         {
             CONF_STALE_AFTER_HOURS: 12,
             CONF_ENABLE_SENSORS_WITH_DATA: True,
+            CONF_ENABLE_HIGH_SENSITIVE_SENSORS: True,
         },
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert mock_config_entry.options[CONF_STALE_AFTER_HOURS] == 12
     assert mock_config_entry.options[CONF_ENABLE_SENSORS_WITH_DATA] is True
+    assert mock_config_entry.options[CONF_ENABLE_HIGH_SENSITIVE_SENSORS] is True
     await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(mock_config_entry.entry_id)

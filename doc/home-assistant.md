@@ -24,6 +24,7 @@ Open the integration and choose **Configure**.
 
 - **Stale after hours**: sensors become unavailable when the last sync is older than this value. Allowed range is 1 to 168. The default is 36.
 - **Enable sensors that have data**: turns on optional metric sensors after the iPhone has synced a value for them.
+- **Enable high sensitive sensors (like menstruation or sexual activity)**: turns on the sexual activity and menstrual cycle sensors and calendars.
 
 ## Secret rotation
 
@@ -38,7 +39,7 @@ The old secret stays valid until the iPhone proves the new secret works.
 
 ## Entities
 
-Home Assistant creates a sensor for every Health type the iPhone app can select, plus last-sync, workout, activity ring, sexual activity, and menstrual cycle sensors. Default metrics start enabled. Other metric sensors start disabled until you enable them, or until **Enable sensors that have data** turns on the ones that already have a synced value. Sensors without data stay unknown. Workouts appear on a calendar. Sexual activity sensors and the sexual activity calendar start disabled. Apple Health stores Sexual Activity as a date and time. A duration appears only when the Health sample has a later end time. Menstrual cycle sensors and the menstrual cycle calendar also start disabled. Last Menstrual Cycle Duration is the number of days between the two newest cycle starts. Activity Rings expose achieved progress, goals, and completion percent.
+Home Assistant creates a sensor for every Health type the iPhone app can select, plus last-sync, workout, activity ring, sexual activity, and menstrual cycle sensors. Default metrics start enabled. Other metric sensors start disabled until you enable them, or until **Enable sensors that have data** turns on the ones that already have a synced value. Sensors without data stay unknown. Workouts appear on a calendar. Sexual activity sensors and the sexual activity calendar start disabled until **Enable high sensitive sensors (like menstruation or sexual activity)** is on. Apple Health stores Sexual Activity as a date and time. A duration appears only when the Health sample has a later end time. Menstrual cycle sensors and the menstrual cycle calendar also start disabled until that option is on. Last Menstrual Cycle Duration is the number of days between the two newest cycle starts. Activity Rings expose achieved progress, goals, and completion percent.
 
 Numeric readings use two decimal places. Counts, heart rates, durations, walking distances, sound levels, power, blood glucose, water, scores, kilocalories, blood pressure, and age use whole numbers. Sleep hours, weight, percentages, temperatures, speeds, and underwater depth keep two decimal places. Sleep is available in minutes and hours. Age uses years. Category and profile sensors such as Headache, Blood Type, and Skin Type show readable labels instead of HealthKit numbers.
 

@@ -48,6 +48,7 @@ Options:
 
 - **Stale after hours** marks sensors unavailable when the iPhone has not synced for that long. The default is 36 hours.
 - **Enable sensors that have data** turns on optional sensors after the app has synced a value for them.
+- **Enable high sensitive sensors** turns on high sensitive sensors after the app has synced a value for them.
 
 If the secret is forgotten, reconfigure the integration to rotate it, then paste the new secret into the iPhone app and test the connection again.
 
