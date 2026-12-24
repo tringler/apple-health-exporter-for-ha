@@ -36,12 +36,16 @@ from .last_statistic_sum_before import last_statistic_sum_before
 from .serialize_metric import serialize_metric
 from .serialize_menstrual_flow import serialize_menstrual_flow
 from .serialize_sexual_activity import serialize_sexual_activity
+from .serialize_sleep_summary import serialize_sleep_summary
+from .sync_details_store import SyncDetailsStore
 from .sync_models import (
     DeviceInfoPayload,
     HistorySeries,
     MenstrualFlowRecord,
     MetricSample,
     SexualActivityRecord,
+    SleepSummary,
+    SyncedMetricSnapshot,
     SyncPayload,
     WorkoutRecord,
 )
@@ -63,6 +67,7 @@ class AppleHealthCoordinator:
         self.workouts: dict[str, WorkoutRecord] = {}
         self.sexual_activity: dict[str, SexualActivityRecord] = {}
         self.menstrual_flow: dict[str, MenstrualFlowRecord] = {}
+        self.sleep: SleepSummary | None = None
         self.history: tuple[HistorySeries, ...] = ()
         self.last_sync: datetime | None = None
         self.available = True
@@ -77,11 +82,18 @@ class AppleHealthCoordinator:
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{STORAGE_KEY_PREFIX}.{entry.entry_id}"
         )
+        self._sync_details: SyncDetailsStore = SyncDetailsStore(hass, entry.entry_id)
         self._logged_unavailable = False
+
+    @property
+    def last_sync_snapshots(self) -> tuple[SyncedMetricSnapshot, ...]:
+        """Return the snapshots recorded for the most recent sync sessions."""
+        return self._sync_details.snapshots
 
     async def async_load(self) -> None:
         """Restore the last persisted sync from Home Assistant storage."""
         stored = await self._store.async_load()
+        await self._sync_details.async_load()
         if not stored:
             self._refresh_availability()
             self._update_issues()
@@ -103,6 +115,7 @@ class AppleHealthCoordinator:
             self._unsub_stale()
             self._unsub_stale = None
         await self._store.async_save(self._serialize())
+        await self._sync_details.async_save()
 
     @callback
     def async_add_listener(self, listener: Callable[[], None]) -> Callable[[], None]:
@@ -174,6 +187,12 @@ class AppleHealthCoordinator:
         previous_ids = set(self.workouts)
         new_metric_ids = {metric.id for metric in payload.metrics} - set(self.metrics)
 
+        # Capture previous metric values before overwriting so snapshots can
+        # report the delta between old and new readings.
+        previous_metric_values: dict[str, float] = {
+            metric.id: metric.value for metric in self.metrics.values()
+        }
+
         self.device = payload.device
         self.last_sync = payload.synced_at
         self.auth_failed = False
@@ -185,10 +204,15 @@ class AppleHealthCoordinator:
             self.sexual_activity[sexual_sample.uuid] = sexual_sample
         for flow_sample in payload.menstrual_flow:
             self.menstrual_flow[flow_sample.uuid] = flow_sample
+        if payload.sleep is not None:
+            self.sleep = payload.sleep
 
         self._refresh_availability()
         self._update_issues()
         await self._store.async_save(self._serialize())
+
+        # Record sync details (which metrics were transmitted and their deltas).
+        self._record_sync_snapshots(payload, previous_metric_values)
 
         self.history = payload.history
         if new_metric_ids:
@@ -199,6 +223,96 @@ class AppleHealthCoordinator:
         self.import_available_history(payload.synced_at)
         self._fire_events(payload, previous_ids)
 
+    def _record_sync_snapshots(
+        self, payload: SyncPayload, previous_metric_values: dict[str, float]
+    ) -> None:
+        """Build SyncedMetricSnapshot entries from the just-applied payload.
+
+        Every snapshot from the same payload shares the synced_at timestamp so
+        the UI can group them into a single "sync session".
+        """
+        synced_at = payload.synced_at
+        if synced_at is None:
+            return
+
+        snapshots: list[SyncedMetricSnapshot] = []
+
+        for metric in payload.metrics:
+            snapshots.append(
+                SyncedMetricSnapshot(
+                    id=metric.id,
+                    name=metric.name,
+                    previous_value=previous_metric_values.get(metric.id),
+                    value=metric.value,
+                    unit=metric.unit,
+                    timestamp=synced_at,
+                    kind="metric",
+                )
+            )
+
+        for workout in payload.workouts:
+            snapshots.append(
+                SyncedMetricSnapshot(
+                    id=workout.uuid,
+                    name=workout.activity,
+                    previous_value=None,
+                    value=workout.duration_min,
+                    unit="min",
+                    timestamp=synced_at,
+                    kind="workout",
+                )
+            )
+
+        if payload.sleep is not None:
+            total_minutes = (
+                payload.sleep.core_minutes
+                + payload.sleep.deep_minutes
+                + payload.sleep.rem_minutes
+                + payload.sleep.awake_minutes
+            )
+            previous_sleep = self.metrics.get("sleep")
+            snapshots.append(
+                SyncedMetricSnapshot(
+                    id="sleep",
+                    name="Sleep",
+                    previous_value=previous_sleep.value if previous_sleep else None,
+                    value=total_minutes,
+                    unit="min",
+                    timestamp=synced_at,
+                    kind="sleep",
+                )
+            )
+
+        for sample in payload.sexual_activity:
+            duration_min = (sample.end - sample.start).total_seconds() / 60.0
+            snapshots.append(
+                SyncedMetricSnapshot(
+                    id=sample.uuid,
+                    name="Sexual Activity",
+                    previous_value=None,
+                    value=duration_min,
+                    unit="min",
+                    timestamp=synced_at,
+                    kind="sexualActivity",
+                )
+            )
+
+        flow_levels = {"light": 1.0, "medium": 2.0, "heavy": 3.0, "spotting": 0.5}
+        for flow_sample in payload.menstrual_flow:
+            snapshots.append(
+                SyncedMetricSnapshot(
+                    id=flow_sample.uuid,
+                    name="Menstrual Flow",
+                    previous_value=None,
+                    value=flow_levels.get(flow_sample.flow, 0.0),
+                    unit=flow_sample.flow,
+                    timestamp=synced_at,
+                    kind="menstrualFlow",
+                )
+            )
+
+        self._sync_details.record(snapshots)
+
     async def async_clear_device(self) -> None:
         """Drop stored Health data after the user removes the device."""
         self.device = None
@@ -206,8 +320,11 @@ class AppleHealthCoordinator:
         self.workouts = {}
         self.sexual_activity = {}
         self.menstrual_flow = {}
+        self.sleep = None
         self.last_sync = None
+        self._sync_details.clear()
         await self._store.async_save(self._serialize())
+        await self._sync_details.async_save()
         self._notify()
 
     async def async_bind_device(self, device: DeviceInfoPayload) -> None:
@@ -383,6 +500,9 @@ class AppleHealthCoordinator:
                 serialize_menstrual_flow(sample)
                 for sample in self.menstrual_flow.values()
             ],
+            "sleep": None
+            if self.sleep is None
+            else serialize_sleep_summary(self.sleep),
         }
 
     def _restore(self, stored: dict[str, Any]) -> None:
@@ -401,6 +521,7 @@ class AppleHealthCoordinator:
                 "history": [],
                 "sexual_activity": stored.get("sexual_activity") or [],
                 "menstrual_flow": stored.get("menstrual_flow") or [],
+                "sleep": stored.get("sleep"),
             }
         )
         if stored.get("device"):
@@ -415,3 +536,4 @@ class AppleHealthCoordinator:
         self.menstrual_flow = {
             sample.uuid: sample for sample in payload.menstrual_flow
         }
+        self.sleep = payload.sleep

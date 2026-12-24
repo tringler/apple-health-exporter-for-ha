@@ -11,6 +11,7 @@ from .const import KIND_PING, KIND_SYNC, SCHEMA_VERSION
 from .parse_menstrual_flow import parse_menstrual_flow
 from .parse_metric_attributes import parse_metric_attributes
 from .parse_sexual_activity import parse_sexual_activity
+from .parse_sleep_summary import parse_sleep_summary
 from .round_activity_ring_attributes import round_activity_ring_attributes
 from .round_health_reading import round_health_reading
 from .round_kcal_value import round_kcal_value
@@ -65,6 +66,8 @@ def parse_sync_payload(raw: Any) -> SyncPayload:
         parse_menstrual_flow(item)
         for item in _require_list(raw.get("menstrual_flow"), "menstrual_flow")
     )
+    raw_sleep = raw.get("sleep")
+    sleep = parse_sleep_summary(raw_sleep) if raw_sleep is not None else None
     return SyncPayload(
         kind=KIND_SYNC,
         device=device,
@@ -74,6 +77,7 @@ def parse_sync_payload(raw: Any) -> SyncPayload:
         history=history,
         sexual_activity=sexual_activity,
         menstrual_flow=menstrual_flow,
+        sleep=sleep,
     )
 
 

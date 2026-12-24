@@ -1,4 +1,4 @@
-"""Calendar platform for Apple Health workouts."""
+"""Calendar platform for Apple Health workouts, sleep, sexual activity, and menstrual cycles."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from .coordinator import AppleHealthConfigEntry, AppleHealthCoordinator
 from .entity import AppleHealthEntity
 from .menstrual_cycle_calendar import AppleHealthMenstrualCycleCalendar
 from .sexual_activity_calendar import AppleHealthSexualActivityCalendar
+from .sleep_calendar import AppleHealthSleepCalendar
 from .workout_calendar_event import workout_calendar_event
 
 PARALLEL_UPDATES = 0
@@ -23,10 +24,11 @@ async def async_setup_entry(
     entry: AppleHealthConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the workout, sexual activity, and menstrual cycle calendars."""
+    """Set up the workout, sleep, sexual activity, and menstrual cycle calendars."""
     async_add_entities(
         [
             AppleHealthWorkoutCalendar(entry.runtime_data),
+            AppleHealthSleepCalendar(entry.runtime_data),
             AppleHealthSexualActivityCalendar(entry.runtime_data),
             AppleHealthMenstrualCycleCalendar(entry.runtime_data),
         ]

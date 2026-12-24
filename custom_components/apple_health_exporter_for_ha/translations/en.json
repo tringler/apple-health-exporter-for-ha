@@ -133,6 +133,11 @@
       "headphone_audio": { "name": "Headphone Audio" },
       "sleep": { "name": "Sleep" },
       "sleep_hours": { "name": "Sleep Hours" },
+      "sleep_core_minutes": { "name": "Core Sleep" },
+      "sleep_deep_minutes": { "name": "Deep Sleep" },
+      "sleep_rem_minutes": { "name": "REM Sleep" },
+      "sleep_awake_minutes": { "name": "Awake" },
+      "sleep_score": { "name": "Sleep Score" },
       "activity_rings": { "name": "Activity Rings" },
       "move_ring": { "name": "Move Ring" },
       "exercise_ring": { "name": "Exercise Ring" },
@@ -156,12 +161,14 @@
       "last_workout_energy": { "name": "Last Workout Energy" },
       "workout_count": { "name": "Workout Count" },
       "last_sync": { "name": "Last Sync" },
+      "last_sync_details": { "name": "Last Sync Details" },
       "health_metric": { "name": "{name}" }
     },
     "calendar": {
       "workouts": { "name": "Workouts" },
       "sexual_activity": { "name": "Sexual Activity" },
-      "menstrual_cycle": { "name": "Menstrual Cycle" }
+      "menstrual_cycle": { "name": "Menstrual Cycle" },
+      "sleep_calendar": { "name": "Sleep Timeline" }
     }
   },
   "exceptions": {

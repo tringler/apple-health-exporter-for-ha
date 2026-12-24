@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.const import EntityCategory
@@ -15,6 +16,7 @@ from .metric_catalog import (
     EXERCISE_RING,
     EXERCISE_RING_PERCENT,
     LAST_SYNC,
+    LAST_SYNC_DETAILS,
     LAST_WORKOUT,
     LAST_WORKOUT_DURATION,
     LAST_WORKOUT_ENERGY,
@@ -48,6 +50,7 @@ from .metric_sensor_display_name import metric_sensor_display_name
 from .metric_sensor_starts_enabled import metric_sensor_starts_enabled
 from .selectable_metric_sensor_ids import selectable_metric_sensor_ids
 from .sleep_hours import sleep_hours
+from .sleep_sensors import AppleHealthSleepPhaseSensor, AppleHealthSleepScoreSensor
 
 PARALLEL_UPDATES = 0
 
@@ -86,6 +89,11 @@ async def async_setup_entry(
         AppleHealthLastMenstrualCycleDurationSensor(coordinator),
         AppleHealthLastPeriodStartSensor(coordinator),
         AppleHealthStaticSensor(coordinator, "sleep_hours", SLEEP_HOURS),
+        AppleHealthSleepPhaseSensor(coordinator, "sleep_core_minutes"),
+        AppleHealthSleepPhaseSensor(coordinator, "sleep_deep_minutes"),
+        AppleHealthSleepPhaseSensor(coordinator, "sleep_rem_minutes"),
+        AppleHealthSleepPhaseSensor(coordinator, "sleep_awake_minutes"),
+        AppleHealthSleepScoreSensor(coordinator),
         AppleHealthRingSensor(coordinator, "move_ring", MOVE_RING),
         AppleHealthRingSensor(coordinator, "exercise_ring", EXERCISE_RING),
         AppleHealthRingSensor(coordinator, "stand_ring", STAND_RING),
@@ -99,6 +107,7 @@ async def async_setup_entry(
         AppleHealthStaticSensor(
             coordinator, "last_sync", LAST_SYNC, entity_category=EntityCategory.DIAGNOSTIC
         ),
+        AppleHealthLastSyncDetailsSensor(coordinator),
     ]
     async_add_entities(entities)
     _add_metric_entities(set(coordinator.metrics) | selectable_metric_sensor_ids())
@@ -213,17 +222,19 @@ class AppleHealthStaticSensor(AppleHealthEntity, SensorEntity):
         return None
 
     @property
-    def extra_state_attributes(self) -> dict[str, str | float]:
+    def extra_state_attributes(self) -> dict[str, Any]:
         """Return last-workout details for workout sensors."""
         if self._key == "sleep_hours":
             sleep = self.coordinator.metrics.get("sleep")
             if sleep is None:
                 return {}
             return {"minutes": sleep.value}
+        if self._key == "last_sync":
+            return _last_sync_attributes(self.coordinator)
         workout = self.coordinator.latest_workout()
         if workout is None or self._key == "last_sync":
             return {}
-        attributes: dict[str, str | float] = {
+        attributes: dict[str, Any] = {
             "activity": workout.activity,
             "source": workout.source,
             "start": workout.start.isoformat(),
@@ -234,3 +245,81 @@ class AppleHealthStaticSensor(AppleHealthEntity, SensorEntity):
         if workout.energy_kcal is not None:
             attributes["energy_kcal"] = round_kcal_value(workout.energy_kcal)
         return attributes
+
+
+class AppleHealthLastSyncDetailsSensor(AppleHealthEntity, SensorEntity):
+    """Sensor that reports the count and details of the last sync session."""
+
+    _attr_translation_key = "last_sync_details"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:clipboard-list-outline"
+
+    def __init__(self, coordinator: AppleHealthCoordinator) -> None:
+        """Bind the sensor to the coordinator."""
+        super().__init__(coordinator, "last_sync_details")
+
+    @property
+    def native_value(self) -> int:
+        """Return how many snapshots were recorded in the most recent sync."""
+        snapshots = self.coordinator.last_sync_snapshots
+        if not snapshots:
+            return 0
+        # The most recent sync is at the front; count entries with that timestamp.
+        newest = snapshots[0].timestamp
+        return sum(1 for snapshot in snapshots if snapshot.timestamp == newest)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the full list of snapshots from the last sync session."""
+        snapshots = self.coordinator.last_sync_snapshots
+        if not snapshots:
+            return {"synced_metrics": []}
+        newest = snapshots[0].timestamp
+        last_sync_entries = [
+            _snapshot_to_dict(snapshot)
+            for snapshot in snapshots
+            if snapshot.timestamp == newest
+        ]
+        return {
+            "last_sync_session": newest.isoformat(),
+            "metric_count": sum(1 for entry in last_sync_entries if entry["kind"] == "metric"),
+            "workout_count": sum(1 for entry in last_sync_entries if entry["kind"] == "workout"),
+            "sleep_recorded": any(entry["kind"] == "sleep" for entry in last_sync_entries),
+            "synced_metrics": last_sync_entries,
+        }
+
+
+def _last_sync_attributes(coordinator: AppleHealthCoordinator) -> dict[str, Any]:
+    """Build extra attributes for the last_sync sensor from the snapshot store."""
+    snapshots = coordinator.last_sync_snapshots
+    if not snapshots:
+        return {}
+    newest = snapshots[0].timestamp
+    last_sync_entries = [
+        _snapshot_to_dict(snapshot)
+        for snapshot in snapshots
+        if snapshot.timestamp == newest
+    ]
+    return {
+        "synced_metric_count": len(last_sync_entries),
+        "synced_metrics": last_sync_entries,
+    }
+
+
+def _snapshot_to_dict(snapshot: object) -> dict[str, Any]:
+    """Serialize a SyncedMetricSnapshot for attribute display."""
+    from .sync_models import SyncedMetricSnapshot
+
+    if not isinstance(snapshot, SyncedMetricSnapshot):
+        return {}
+    result: dict[str, Any] = {
+        "id": snapshot.id,
+        "name": snapshot.name,
+        "value": snapshot.value,
+        "unit": snapshot.unit,
+        "timestamp": snapshot.timestamp.isoformat(),
+        "kind": snapshot.kind,
+    }
+    if snapshot.previous_value is not None:
+        result["previous_value"] = snapshot.previous_value
+    return result

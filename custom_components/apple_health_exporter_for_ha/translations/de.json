@@ -1,0 +1,193 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Apple Health Exporter for HA",
+        "description": "Erstelle einen Webhook, an den die iPhone-App Gesundheitsdaten senden kann.",
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "Wird als Integrationsname in Home Assistant angezeigt."
+        }
+      },
+      "confirm": {
+        "title": "Diese Werte in die iPhone-App kopieren",
+        "description": "Kopiere die vollstaendige Webhook-URL und das Geheimnis in Health Export for HA → Einstellungen, tippe auf Verbindung testen und sende dann dieses Formular ab.\n\n`{webhook_url}`",
+        "data": {
+          "webhook_url": "Webhook-URL",
+          "secret": "Geheimnis"
+        },
+        "data_description": {
+          "webhook_url": "Vollstaendige Webhook-URL fuer die iPhone-App.",
+          "secret": "Gemeinsames Geheimnis fuer die iPhone-App."
+        }
+      },
+      "reconfigure": {
+        "title": "Apple Health Exporter for HA Geheimnis erneuern",
+        "description": "Ein neues Geheimnis wurde erstellt. Kopiere die Webhook-URL und das Geheimnis in die iPhone-App, tippe auf Verbindung testen und sende dann dieses Formular ab.\n\n`{webhook_url}`",
+        "data": {
+          "webhook_url": "Webhook-URL",
+          "secret": "Geheimnis"
+        },
+        "data_description": {
+          "webhook_url": "Vollstaendige Webhook-URL fuer die iPhone-App.",
+          "secret": "Neues gemeinsames Geheimnis fuer die iPhone-App."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Apple Health Exporter for HA erneut authentifizieren",
+        "description": "Das bisherige Geheimnis wurde abgelehnt. Kopiere die Webhook-URL und das neue Geheimnis in die iPhone-App, tippe auf Verbindung testen und sende dann dieses Formular ab.\n\n`{webhook_url}`",
+        "data": {
+          "webhook_url": "Webhook-URL",
+          "secret": "Geheimnis"
+        },
+        "data_description": {
+          "webhook_url": "Vollstaendige Webhook-URL fuer die iPhone-App.",
+          "secret": "Neues gemeinsames Geheimnis fuer die iPhone-App."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Das iPhone hat diesen Webhook nicht erreicht. Fuege URL und Geheimnis in die App ein und tippe auf Verbindung testen."
+    },
+    "abort": {
+      "already_configured": "Dieses iPhone ist bereits konfiguriert.",
+      "cannot_connect": "Home Assistant konnte keine Webhook-URL erstellen.",
+      "reconfigure_successful": "Das Apple Health Exporter for HA Geheimnis wurde aktualisiert.",
+      "reauth_successful": "Das Apple Health Exporter for HA Geheimnis wurde aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Apple Health Exporter for HA Optionen",
+        "data": {
+          "stale_after_hours": "Veraltet nach Stunden",
+          "enable_sensors_with_data": "Sensoren automatisch aktivieren",
+          "enable_high_sensitive_sensors": "Sensible Sensoren automatisch aktivieren"
+        },
+        "data_description": {
+          "stale_after_hours": "Sensoren als nicht verfuegbar markieren, wenn die iOS-App seit dieser Anzahl Stunden nicht synchronisiert hat.",
+          "enable_sensors_with_data": "Sensoren einschalten, wenn sie Daten melden.",
+          "enable_high_sensitive_sensors": "Sensible Sensoren wie Sexualaktivitaet und Menstruationszyklus einschalten, wenn sie Daten melden."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "steps": { "name": "Schritte" },
+      "walking_running_distance": { "name": "Geh- und Laufdistanz" },
+      "cycling_distance": { "name": "Fahrraddistanz" },
+      "swimming_distance": { "name": "Schwimmdistanz" },
+      "wheelchair_distance": { "name": "Rollstuhldistanz" },
+      "flights_climbed": { "name": "Treppenstufen" },
+      "active_energy": { "name": "Aktive Energie" },
+      "resting_energy": { "name": "Ruheenergie" },
+      "exercise_time": { "name": "Trainingszeit" },
+      "stand_time": { "name": "Stehzeit" },
+      "move_time": { "name": "Bewegungszeit" },
+      "swimming_strokes": { "name": "Schwimmzuege" },
+      "push_count": { "name": "Schubzahl" },
+      "vo2_max": { "name": "VO2 Max" },
+      "weight": { "name": "Gewicht" },
+      "body_mass_index": { "name": "Body Mass Index" },
+      "body_fat": { "name": "Koerperfett" },
+      "lean_body_mass": { "name": "Muskelmasse" },
+      "height": { "name": "Groesse" },
+      "waist_circumference": { "name": "Taillenumfang" },
+      "heart_rate": { "name": "Herzfrequenz" },
+      "resting_heart_rate": { "name": "Ruhepuls" },
+      "walking_heart_rate": { "name": "Geh-Herzfrequenz" },
+      "heart_rate_variability": { "name": "Herzfrequenzvariabilitaet" },
+      "heart_rate_recovery": { "name": "Herzfrequenz-Erholung" },
+      "afib_burden": { "name": "Vorhofflimmern-Belastung" },
+      "blood_oxygen": { "name": "Blutsauerstoff" },
+      "respiratory_rate": { "name": "Atemfrequenz" },
+      "body_temperature": { "name": "Koerpertemperatur" },
+      "basal_body_temperature": { "name": "Basale Koerpertemperatur" },
+      "sleeping_wrist_temperature": { "name": "Schlaf-Handgelenkstemperatur" },
+      "blood_pressure_systolic": { "name": "Blutdruck systolisch" },
+      "blood_pressure_diastolic": { "name": "Blutdruck diastolisch" },
+      "blood_glucose": { "name": "Blutzucker" },
+      "water": { "name": "Wasser" },
+      "dietary_energy": { "name": "Nahrungsenergie" },
+      "protein": { "name": "Eiweiss" },
+      "carbohydrates": { "name": "Kohlenhydrate" },
+      "fat": { "name": "Fett" },
+      "sugar": { "name": "Zucker" },
+      "fiber": { "name": "Ballaststoffe" },
+      "caffeine": { "name": "Koffein" },
+      "sodium": { "name": "Natrium" },
+      "walking_speed": { "name": "Gehgeschwindigkeit" },
+      "walking_step_length": { "name": "Schrittlaenge" },
+      "walking_asymmetry": { "name": "Gehasymmetrie" },
+      "double_support": { "name": "Doppelstandzeit" },
+      "walking_steadiness": { "name": "Gehstabilitaet" },
+      "stair_ascent_speed": { "name": "Treppauf-Geschwindigkeit" },
+      "stair_descent_speed": { "name": "Treppab-Geschwindigkeit" },
+      "six_minute_walk": { "name": "6-Minuten-Gehtest" },
+      "time_in_daylight": { "name": "Tageslichtzeit" },
+      "environmental_audio": { "name": "Umgebungsaudio" },
+      "headphone_audio": { "name": "Kopfhoerer-Audio" },
+      "sleep": { "name": "Schlaf" },
+      "sleep_hours": { "name": "Schlafstunden" },
+      "sleep_core_minutes": { "name": "Leichtschlaf" },
+      "sleep_deep_minutes": { "name": "Tiefschlaf" },
+      "sleep_rem_minutes": { "name": "REM-Schlaf" },
+      "sleep_awake_minutes": { "name": "Wach" },
+      "sleep_score": { "name": "Schlafindex" },
+      "activity_rings": { "name": "Aktivitaetsringe" },
+      "move_ring": { "name": "Bewegungsring" },
+      "exercise_ring": { "name": "Trainingsring" },
+      "stand_ring": { "name": "Stehring" },
+      "move_ring_percent": { "name": "Bewegungsring Prozent" },
+      "exercise_ring_percent": { "name": "Trainingsring Prozent" },
+      "stand_ring_percent": { "name": "Stehring Prozent" },
+      "activity_move_mode": { "name": "Aktivitaetsmodus" },
+      "biological_sex": { "name": "Biologisches Geschlecht" },
+      "wheelchair_use": { "name": "Rollstuhlnutzung" },
+      "last_sexual_activity": { "name": "Letzte Sexualaktivitaet" },
+      "last_sexual_activity_duration": {
+        "name": "Dauer der letzten Sexualaktivitaet"
+      },
+      "last_menstrual_cycle_duration": {
+        "name": "Dauer des letzten Menstruationszyklus"
+      },
+      "last_period_start": { "name": "Letzte Periode" },
+      "last_workout": { "name": "Letztes Training" },
+      "last_workout_duration": { "name": "Trainingsdauer" },
+      "last_workout_energy": { "name": "Trainingsenergie" },
+      "workout_count": { "name": "Trainingszaehler" },
+      "last_sync": { "name": "Letzte Synchronisierung" },
+      "last_sync_details": { "name": "Letzte Synchronisierungsdetails" },
+      "health_metric": { "name": "{name}" }
+    },
+    "calendar": {
+      "workouts": { "name": "Trainings" },
+      "sexual_activity": { "name": "Sexualaktivitaet" },
+      "menstrual_cycle": { "name": "Menstruationszyklus" },
+      "sleep_calendar": { "name": "Schlafverlauf" }
+    }
+  },
+  "exceptions": {
+    "webhook_id_missing": {
+      "message": "Die Apple Health Exporter for HA Webhook-ID fehlt."
+    }
+  },
+  "issues": {
+    "no_sync": {
+      "title": "Warte auf die erste Apple Health Exporter for HA Synchronisierung",
+      "description": "Oeffne die iPhone-App und tippe auf Jetzt synchronisieren, nachdem du die Webhook-URL und das Geheimnis eingefuegt hast."
+    },
+    "stale_sync": {
+      "title": "Apple Health Exporter for HA Synchronisierung ist veraltet",
+      "description": "Das iPhone hat in letzter Zeit keine Gesundheitsdaten gesendet. Oeffne die App und synchronisiere, oder pruefe die Webhook-URL."
+    },
+    "invalid_secret": {
+      "title": "Apple Health Exporter for HA Webhook-Geheimnis wurde abgelehnt",
+      "description": "Konfiguriere die Integration neu und fuege das neue Geheimnis in die iPhone-App ein."
+    }
+  }
+}

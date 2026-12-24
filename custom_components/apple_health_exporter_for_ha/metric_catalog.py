@@ -403,6 +403,16 @@ LAST_SYNC = MetricCatalogEntry(
     has_sum=False,
     has_mean=False,
 )
+LAST_SYNC_DETAILS = MetricCatalogEntry(
+    translation_key="last_sync_details",
+    device_class=None,
+    state_class=None,
+    unit=None,
+    unit_class=None,
+    icon="mdi:clipboard-list-outline",
+    has_sum=False,
+    has_mean=False,
+)
 SLEEP_HOURS = MetricCatalogEntry(
     translation_key="sleep_hours",
     device_class=SensorDeviceClass.DURATION,
@@ -410,6 +420,56 @@ SLEEP_HOURS = MetricCatalogEntry(
     unit=UnitOfTime.HOURS,
     unit_class="duration",
     icon="mdi:sleep",
+    has_sum=False,
+    has_mean=True,
+)
+SLEEP_CORE_MINUTES = MetricCatalogEntry(
+    translation_key="sleep_core_minutes",
+    device_class=SensorDeviceClass.DURATION,
+    state_class=SensorStateClass.MEASUREMENT,
+    unit=UnitOfTime.MINUTES,
+    unit_class="duration",
+    icon="mdi:sleep",
+    has_sum=False,
+    has_mean=True,
+)
+SLEEP_DEEP_MINUTES = MetricCatalogEntry(
+    translation_key="sleep_deep_minutes",
+    device_class=SensorDeviceClass.DURATION,
+    state_class=SensorStateClass.MEASUREMENT,
+    unit=UnitOfTime.MINUTES,
+    unit_class="duration",
+    icon="mdi:sleep",
+    has_sum=False,
+    has_mean=True,
+)
+SLEEP_REM_MINUTES = MetricCatalogEntry(
+    translation_key="sleep_rem_minutes",
+    device_class=SensorDeviceClass.DURATION,
+    state_class=SensorStateClass.MEASUREMENT,
+    unit=UnitOfTime.MINUTES,
+    unit_class="duration",
+    icon="mdi:sleep",
+    has_sum=False,
+    has_mean=True,
+)
+SLEEP_AWAKE_MINUTES = MetricCatalogEntry(
+    translation_key="sleep_awake_minutes",
+    device_class=SensorDeviceClass.DURATION,
+    state_class=SensorStateClass.MEASUREMENT,
+    unit=UnitOfTime.MINUTES,
+    unit_class="duration",
+    icon="mdi:sleep-off",
+    has_sum=False,
+    has_mean=True,
+)
+SLEEP_SCORE = MetricCatalogEntry(
+    translation_key="sleep_score",
+    device_class=None,
+    state_class=SensorStateClass.MEASUREMENT,
+    unit=None,
+    unit_class=None,
+    icon="mdi:bed-clock",
     has_sum=False,
     has_mean=True,
 )
