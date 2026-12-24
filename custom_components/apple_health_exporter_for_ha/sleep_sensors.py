@@ -50,8 +50,8 @@ class AppleHealthSleepPhaseSensor(AppleHealthEntity, SensorEntity):
         if summary is None:
             return None
         attribute = _PHASE_KEY[self._key]
-        value = getattr(summary, attribute)
-        return value if value > 0 else None
+        value = float(getattr(summary, attribute))
+        return value
 
     @property
     def extra_state_attributes(self) -> dict[str, float | str]:

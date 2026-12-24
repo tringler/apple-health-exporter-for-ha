@@ -40,6 +40,7 @@ from .serialize_sleep_summary import serialize_sleep_summary
 from .sync_details_store import SyncDetailsStore
 from .sync_models import (
     DeviceInfoPayload,
+    HistoryPoint,
     HistorySeries,
     MenstrualFlowRecord,
     MetricSample,
@@ -187,11 +188,11 @@ class AppleHealthCoordinator:
         previous_ids = set(self.workouts)
         new_metric_ids = {metric.id for metric in payload.metrics} - set(self.metrics)
 
-        # Capture previous metric values before overwriting so snapshots can
-        # report the delta between old and new readings.
+        # Capture previous values before overwriting so snapshots can report deltas.
         previous_metric_values: dict[str, float] = {
             metric.id: metric.value for metric in self.metrics.values()
         }
+        previous_sleep = self.sleep
 
         self.device = payload.device
         self.last_sync = payload.synced_at
@@ -212,7 +213,7 @@ class AppleHealthCoordinator:
         await self._store.async_save(self._serialize())
 
         # Record sync details (which metrics were transmitted and their deltas).
-        self._record_sync_snapshots(payload, previous_metric_values)
+        self._record_sync_snapshots(payload, previous_metric_values, previous_sleep)
 
         self.history = payload.history
         if new_metric_ids:
@@ -224,7 +225,10 @@ class AppleHealthCoordinator:
         self._fire_events(payload, previous_ids)
 
     def _record_sync_snapshots(
-        self, payload: SyncPayload, previous_metric_values: dict[str, float]
+        self,
+        payload: SyncPayload,
+        previous_metric_values: dict[str, float],
+        previous_sleep: SleepSummary | None = None,
     ) -> None:
         """Build SyncedMetricSnapshot entries from the just-applied payload.
 
@@ -264,24 +268,24 @@ class AppleHealthCoordinator:
             )
 
         if payload.sleep is not None:
-            total_minutes = (
-                payload.sleep.core_minutes
-                + payload.sleep.deep_minutes
-                + payload.sleep.rem_minutes
-                + payload.sleep.awake_minutes
+            sleep_entries = (
+                ("sleep_core_minutes", "Core Sleep", payload.sleep.core_minutes, previous_sleep.core_minutes if previous_sleep else None),
+                ("sleep_deep_minutes", "Deep Sleep", payload.sleep.deep_minutes, previous_sleep.deep_minutes if previous_sleep else None),
+                ("sleep_rem_minutes", "REM Sleep", payload.sleep.rem_minutes, previous_sleep.rem_minutes if previous_sleep else None),
+                ("sleep_awake_minutes", "Awake", payload.sleep.awake_minutes, previous_sleep.awake_minutes if previous_sleep else None),
             )
-            previous_sleep = self.metrics.get("sleep")
-            snapshots.append(
-                SyncedMetricSnapshot(
-                    id="sleep",
-                    name="Sleep",
-                    previous_value=previous_sleep.value if previous_sleep else None,
-                    value=total_minutes,
-                    unit="min",
-                    timestamp=synced_at,
-                    kind="sleep",
+            for phase_id, phase_name, phase_value, prev_value in sleep_entries:
+                snapshots.append(
+                    SyncedMetricSnapshot(
+                        id=phase_id,
+                        name=phase_name,
+                        previous_value=prev_value,
+                        value=phase_value,
+                        unit="min",
+                        timestamp=synced_at,
+                        kind="sleep",
+                    )
                 )
-            )
 
         for sample in payload.sexual_activity:
             duration_min = (sample.end - sample.start).total_seconds() / 60.0
@@ -368,6 +372,82 @@ class AppleHealthCoordinator:
                 self._history_running_sums[series.id] = ending_sum
             except Exception:
                 _LOGGER.exception("Skipped history import for %s", series.id)
+        self._import_sleep_score_history()
+
+    def _import_sleep_score_history(self) -> None:
+        """Derive and import nightly sleep_score statistics from phase history series."""
+        score_entity_id = self._entity_id_for_metric("sleep_score")
+        if score_entity_id is None:
+            return
+        by_phase: dict[str, dict[datetime, float]] = {}
+        phase_ids = (
+            "sleep_core_minutes",
+            "sleep_deep_minutes",
+            "sleep_rem_minutes",
+            "sleep_awake_minutes",
+        )
+        for series in self.history:
+            if series.id not in phase_ids:
+                continue
+            bucket = by_phase.setdefault(series.id, {})
+            for point in series.points:
+                value = point.mean if point.mean is not None else point.state
+                if value is not None:
+                    bucket[point.start] = value
+        nights = sorted(
+            {
+                night
+                for phase_map in by_phase.values()
+                for night in phase_map
+            }
+        )
+        if not nights:
+            return
+
+        from .sleep_score import compute_sleep_score
+
+        points: list[HistoryPoint] = []
+        for night in nights:
+            core = by_phase.get("sleep_core_minutes", {}).get(night, 0.0)
+            deep = by_phase.get("sleep_deep_minutes", {}).get(night, 0.0)
+            rem = by_phase.get("sleep_rem_minutes", {}).get(night, 0.0)
+            awake = by_phase.get("sleep_awake_minutes", {}).get(night, 0.0)
+            if core + deep + rem <= 0:
+                continue
+            score = float(
+                compute_sleep_score(
+                    SleepSummary(
+                        night_start=night,
+                        night_end=night + timedelta(hours=24),
+                        core_minutes=core,
+                        deep_minutes=deep,
+                        rem_minutes=rem,
+                        awake_minutes=awake,
+                        segments=(),
+                    )
+                )
+            )
+            points.append(
+                HistoryPoint(
+                    start=night,
+                    state=score,
+                    mean=score,
+                    min=score,
+                    max=score,
+                )
+            )
+        if not points:
+            return
+        score_series = HistorySeries(
+            id="sleep_score",
+            unit="",
+            aggregation="sleepLastNight",
+            points=tuple(points),
+        )
+        try:
+            import_metric_statistics(self.hass, score_entity_id, score_series)
+        except Exception:
+            _LOGGER.exception("Skipped history import for sleep_score")
 
     def _starting_sum_for_series(self, series: HistorySeries, entity_id: str) -> float:
         """Continue a chunked import, or resume from the last stored sum before a delta window."""
